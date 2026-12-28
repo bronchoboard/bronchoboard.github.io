@@ -209,7 +209,7 @@ class Endoscope {
           vec3 gp=P*1.25+17.,gi=floor(gp),gf=fract(gp)-.5;float gr=.20+.26*h31(gi+5.);vec3 gc=(vec3(h31(gi+1.),h31(gi+2.),h31(gi+3.))-.5)*(1.-2.*gr);vec3 gd=(gf-gc)/gr;float gl2=length(gd),gm=(1.-smoothstep(.75,1.,gl2))*step(.45,h31(gi+8.))*smoothstep(5.,15.,D)*smoothstep(.02,.40,.25*mem-mott)*(1.-lxz*.5)*(1.-step(262.,P.z));
           if(gm>.01){vec3 gn=normalize(n0+1.1*(gd-n0*dot(gd,n0)));s1*=1.-gm;s2+=gm*.42*(pow(max(dot(gn,normalize(L1+V)),0.),160.)+pow(max(dot(gn,normalize(L2+V)),0.),160.));}
           float fr=pow(1.-max(dot(n,V),0.),4.);
-          dif*=A.w*A.w;dif*=1.-.50*ven;dif*=1.-.40*sub;wet*=(1.-.86*cordw)*(1.-.75*ven)*(1.-.5*sub)*(1.-.72*lar*smoothstep(1.5,5.,cv)*smoothstep(16.,18.,cs));vec3 c=dif*fall+vec3(1.,.97,.95)*((s1*.45+s2*3.0)*wet+sh*.05*(1.-.6*Z.x)+(bub+bu2)*fr*.25)*sqrt(fall)*min(1.,fall*1.2+.15)+dif*fr*fall*.5;
+          dif*=A.w*A.w;dif*=1.-.50*ven;dif*=1.-.40*sub;wet*=(1.-.86*cordw)*(1.-.75*ven)*(1.-.5*sub)*(1.-.72*lar*smoothstep(1.5,5.,cv)*smoothstep(16.,18.,cs));wet*=mix(.30,1.,smoothstep(2.,8.5,D));vec3 c=dif*fall+vec3(1.,.97,.95)*((s1*.45+s2*3.0)*wet+sh*.05*(1.-.6*Z.x)+(bub+bu2)*fr*.25)*sqrt(fall)*min(1.,fall*1.2+.15)+dif*fr*fall*.5;
           c*=mix(.0,1.,smoothstep(0.,.5,A.w));c+=vec3(.012,.002,.0022)*exp(-D*.03);
           gl_FragColor=vec4(c,D);}`
     });
@@ -221,12 +221,12 @@ class Endoscope {
     this.strs = [[2.2, -.9, .16, .6], [4.6, .3, .10, 1.2]].map(d => { const g = new THREE.BufferGeometry(), n = 17, m = 6, I = []; for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const p = i * m + j, q = i * m + (j + 1) % m; I.push(p, p + m, q, q, p + m, q + m); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * m * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * m * 3), 3)); g.setIndex(I); const o = new THREE.Mesh(g, this.smat); o.frustumCulled = false; o.renderOrder = 5; this.scene.add(o); return { d, o, n, m }; });
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.post = new THREE.ShaderMaterial({
-      depthTest: false, uniforms: { T: { value: this.rt.texture }, px: { value: 1 / 500 }, t: { value: 0 }, press: { value: 0 }, film: { value: 0 }, wash: { value: 0 }, mfilm: { value: 0 }, sub: { value: 0 }, pk: { value: 0 }, old: { value: 0 }, mv: { value: new THREE.Vector2() } },
+      depthTest: false, uniforms: { T: { value: this.rt.texture }, px: { value: 1 / 500 }, t: { value: 0 }, press: { value: 0 }, film: { value: 0 }, wash: { value: 0 }, mfilm: { value: 0 }, sub: { value: 0 }, pk: { value: 0 }, old: { value: 0 }, mv: { value: new THREE.Vector2() }, ln: { value: new THREE.Vector2(.671, 1.262) } },
       vertexShader: `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `precision highp float;varying vec2 u;uniform sampler2D T;uniform float px,t,press,film,wash,mfilm,old,sub,pk;uniform vec2 mv;
         float r(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
         vec3 tm(vec3 x){x*=1.18;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-        vec2 lens(vec2 c,float k){float r2=dot(c,c);return .5+c*(.70+k*r2);}
+        uniform vec2 ln;vec2 lens(vec2 c,float k){float r2=dot(c,c);return .5+c*(ln.x+ln.y*r2);}
         vec3 S(vec2 c){vec2 a=lens(c,.62);float k=.0016*dot(c,c)*4.;return vec3(texture2D(T,a+c*k).r,texture2D(T,a).g,texture2D(T,a-c*k).b);}
         float n2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(r(i),r(i+vec2(1,0)),f.x),mix(r(i+vec2(0,1)),r(i+vec2(1,1)),f.x),f.y);}
         void main(){vec2 c=u-.5;float R=length(c);
@@ -246,7 +246,7 @@ class Endoscope {
   }
   size(css, dpr) { const n = Math.max(200, Math.min(900, Math.round(css * dpr))); if (n === this.n) return; this.n = n; this.r.setPixelRatio(1); this.r.setSize(n, n, false); this.rt.setSize(Math.round(n * 1.0), Math.round(n * 1.0)); this.post.uniforms.px.value = 1 / n; }
   /* where a 3D point lands on the lens-distorted picture, 0..1 from top left; null if behind */
-  toScreen(p) { const v = p.clone().applyMatrix4(this.cam.matrixWorldInverse); if (v.z > -.4) return null; const k = .5 / Math.tan(this.cam.fov * Math.PI / 360), x = v.x / -v.z * k, y = v.y / -v.z * k, t = Math.hypot(x, y); if (t > .72) return null; let r = t / .7; for (let i = 0; i < 6; i++) r -= (r * (.7 + .62 * r * r) - t) / (.7 + 1.86 * r * r); const s = t > 1e-6 ? r / t : 1 / .7; return [.5 + x * s, .5 - y * s]; }
+  toScreen(p) { const v = p.clone().applyMatrix4(this.cam.matrixWorldInverse); if (v.z > -.4) return null; const k = .5 / Math.tan(this.cam.fov * Math.PI / 360), x = v.x / -v.z * k, y = v.y / -v.z * k, t = Math.hypot(x, y); if (t > .72) return null; const [A, B] = this.lens; let r = t / A; for (let i = 0; i < 7; i++) r -= (r * (A + B * r * r) - t) / (A + 3 * B * r * r); const s = t > 1e-6 ? r / t : 1 / A; return [.5 + x * s, .5 - y * s]; }
   range(s) { /* automatic exposure: how far the light travels, sampled over the field */
     let sum = 0, k = 0; const v = new THREE.Vector3(); Oe.look = true;
     for (const [a, b] of [[0, 0], [.45, 0], [-.45, 0], [0, .45], [0, -.45], [.8, .8], [-.8, .8], [.8, -.8], [-.8, -.8]]) {
@@ -254,7 +254,9 @@ class Endoscope {
       sum += Math.log(t); k++;
     } Oe.look = false; return Math.exp(sum / k);
   }
-  draw(s, t, dt) {
+  /* the lens. A modern bronchoscope sees 120 degrees from corner to corner (Olympus BF-H190); everything looks smaller and more of the wall is seen than with a narrow lens. The EBUS scope has a narrower one */
+  lens = [.671, 1.262, 117.3]; setLens() { const L = document.body.classList.contains('ebus') ? [.70, .62, 104] : [.671, 1.262, 117.3]; if (L[2] === this.lens[2] && this.cam.fov === L[2]) return; this.lens = L; this.post.uniforms.ln.value.set(L[0], L[1]); this.cam.fov = L[2]; this.cam.updateProjectionMatrix(); }
+  draw(s, t, dt) { this.setLens();
     const g = this.range(s), want = Math.min(700, g * g + 3); this.E += (want * (Oe.inn ? .50 : s.pos.z > 247 && s.pos.z < 312 ? .74 : 1) - this.E) * Math.min(1, dt * 3.5);
     this.cam.position.copy(s.pos); this.cam.quaternion.copy(s.C);
     if (this.sway) { const h = Math.sin(t * 7.3), b = Math.sin(t * 1.45); this.cam.position.z += b * .28; this.cam.position.x += Math.max(0, h) ** 6 * .12; this.cam.rotateZ(b * .006); }
