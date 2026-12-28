@@ -255,8 +255,8 @@ class Endoscope {
       sum += Math.log(t); k++;
     } Oe.look = false; return Math.exp(sum / k);
   }
-  /* the lens. A modern bronchoscope sees 120 degrees from corner to corner (Olympus BF-H190); everything looks smaller and more of the wall is seen than with a narrow lens. The EBUS scope has a narrower one */
-  lens = [.671, 1.262, 117.3]; setLens() { const L = document.body.classList.contains('ebus') ? [.70, .62, 104] : [.671, 1.262, 117.3]; if (L[2] === this.lens[2] && this.cam.fov === L[2]) return; this.lens = L; this.post.uniforms.ln.value.set(L[0], L[1]); this.cam.fov = L[2]; this.cam.updateProjectionMatrix(); }
+  /* the lens. A modern bronchoscope sees 120 degrees from corner to corner (Olympus BF-H190); everything looks smaller and more of the wall is seen than with a narrow lens. The EBUS scope sees 80 degrees (Olympus BF-UC190F) */
+  lens = [.671, 1.262, 117.3]; setLens() { const L = document.body.classList.contains('ebus') ? [.70, .62, 82] : [.671, 1.262, 117.3]; if (L[2] === this.lens[2] && this.cam.fov === L[2]) return; this.lens = L; this.post.uniforms.ln.value.set(L[0], L[1]); this.cam.fov = L[2]; this.cam.updateProjectionMatrix(); }
   draw(s, t, dt) { this.setLens();
     const g = this.range(s), want = Math.min(700, g * g + 3); this.E += (want * (Oe.inn ? .50 : s.pos.z > 247 && s.pos.z < 300 ? .74 : 1) - this.E) * Math.min(1, dt * 3.5);
     this.cam.position.copy(s.pos); this.cam.quaternion.copy(s.C);
