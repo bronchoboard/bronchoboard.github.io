@@ -24,9 +24,9 @@ const Water = {
             rim=max(rim,on*smoothstep(.66,.95,l)*(1.-smoothstep(.96,1.02,l))*(.18+.82*pow(.5+.5*dot(d/max(l,.01),vec2(.55,-.83)),2.)));bub=max(bub,on*(1.-smoothstep(.95,1.,l)));hi=max(hi,on*(1.-smoothstep(.06,.16,length(d-vec2(.32,-.38)))));}
           float ndv=max(dot(n,V),0.),fr=.02+.98*pow(1.-ndv,5.);float F=E/(D*D+K);
           float sp=pow(max(dot(n,normalize(normalize(e+right*1.1)+V)),0.),260.)+pow(max(dot(n,normalize(normalize(e-right*1.1)+V)),0.),260.);
-          vec3 tint=mix(vec3(.63,.53,.48),vec3(.55,.12,.10),pink);
-          vec3 col=tint*F*(.26+.30*fr+.07*w+.05*w2)+vec3(1.)*sp*1.6*sqrt(F)*s+vec3(.90,.84,.80)*F*(rim*.30+hi*.8+bub*.05)*(.35+.65*s);
-          float al=clamp(.36+.16*pink+.55*fr+sp+rim*.55+hi+bub*.10,0.,.96)*(.45+.55*s)*a*(1.-smoothstep(20.,29.,length(P-c)));
+          float bl=smoothstep(.7,1.,pink);vec3 tint=mix(mix(vec3(.63,.53,.48),vec3(.55,.12,.10),pink),vec3(.50,.022,.024)*(1.+.35*w),bl);
+          vec3 col=tint*F*(.26+.30*fr+.07*w+.05*w2)+vec3(1.)*sp*1.6*sqrt(F)*s+mix(vec3(.90,.84,.80),vec3(.80,.24,.21),bl*.85)*F*(rim*.30+hi*.8+bub*.05)*(.35+.65*s);
+          float al=clamp(.36+.16*pink+.40*bl+.55*fr+sp+rim*.55+hi+bub*.10,0.,.96)*(.45+.55*s)*a*(1.-smoothstep(20.,29.,length(P-c)));
           gl_FragColor=vec4(col,al);}` })); this.pm.frustumCulled = false; this.pm.renderOrder = 7; this.pm.visible = false; endo.scene.add(this.pm);
     /* the jet: a thin rope of water from the channel to the wall */
     const n = 16, m = 8, I = []; for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const p = i * m + j, q = i * m + (j + 1) % m; I.push(p, p + m, q, q, p + m, q + m); }
@@ -36,10 +36,10 @@ const Water = {
     /* free bubbles, splashes and flecks thrown by a cough. kind 0 bubble, 1 drop, 2 mucus */
     const N = this.N = 280, pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); pg.setAttribute('q', new T.BufferAttribute(new Float32Array(N * 3), 3));
     this.po = new T.Points(pg, new T.ShaderMaterial({ ...keep, uniforms: { ...this.u, px: { value: 400 } }, vertexShader: 'attribute vec3 q;varying vec3 Q;varying float D;uniform float px;void main(){Q=q;vec4 v=viewMatrix*vec4(position,1.);D=-v.z;gl_PointSize=clamp(q.x*px/max(D,.4),0.,90.);gl_Position=projectionMatrix*v;}',
-      fragmentShader: `precision highp float;varying vec3 Q;varying float D;uniform float E,K;void main(){vec2 d=gl_PointCoord*2.-1.;float l=length(d);if(l>1.||Q.y<.01)discard;float F=E/(D*D+K);vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-l*l)));
+      fragmentShader: `precision highp float;varying vec3 Q;varying float D;uniform float E,K,pink;void main(){vec2 d=gl_PointCoord*2.-1.;float bl=smoothstep(.7,1.,pink);float l=length(d);if(l>1.||Q.y<.01)discard;float F=E/(D*D+K);vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-l*l)));
         float hi=pow(max(dot(n,normalize(vec3(.42,.36,.83))),0.),60.)+.7*pow(max(dot(n,normalize(vec3(-.42,.30,.85))),0.),60.);
-        if(Q.z<.5){float rim=smoothstep(.70,.96,l)*(1.-smoothstep(.97,1.,l))*(.2+.8*pow(.5+.5*dot(d/max(l,.01),vec2(.5,-.86)),2.));gl_FragColor=vec4(vec3(.90,.82,.78)*F*(.12+.34*rim)+vec3(1.)*hi*1.1*sqrt(F),clamp(.07+.60*rim+hi,0.,1.)*Q.y);}
-        else if(Q.z<1.5){float rim=smoothstep(.3,1.,l);gl_FragColor=vec4(vec3(.85,.86,.86)*F*(.08+.34*rim)+vec3(1.)*hi*1.6*sqrt(F),clamp(.10+.42*rim+hi,0.,1.)*Q.y*(1.-smoothstep(.9,1.,l)));}
+        if(Q.z<.5){float rim=smoothstep(.70,.96,l)*(1.-smoothstep(.97,1.,l))*(.2+.8*pow(.5+.5*dot(d/max(l,.01),vec2(.5,-.86)),2.));gl_FragColor=vec4(mix(vec3(.90,.82,.78),vec3(.78,.17,.15),bl)*F*(.12+.34*rim)+vec3(1.)*hi*(1.1-.5*bl)*sqrt(F),clamp(.07+.30*bl+.60*rim+hi,0.,1.)*Q.y);}
+        else if(Q.z<1.5){float rim=smoothstep(.3,1.,l);gl_FragColor=vec4(mix(vec3(.85,.86,.86),vec3(.72,.08,.07),bl*.8)*F*(.08+.34*rim)+vec3(1.)*hi*1.6*sqrt(F),clamp(.10+.42*rim+hi,0.,1.)*Q.y*(1.-smoothstep(.9,1.,l)));}
         else{float a=atan(d.y,d.x),w=.62+.17*sin(a*2.+Q.x*90.)+.12*sin(a*3.+Q.x*210.)+.07*sin(a*5.+Q.x*50.);float m=1.-smoothstep(w*.72,w,l);gl_FragColor=vec4(vec3(.66,.52,.38)*F*(.20+.34*n.z)+vec3(1.)*hi*.7*sqrt(F),clamp(.42*m+.35*m*smoothstep(w*.4,w*.75,l)+hi*m,0.,1.)*Q.y);}}` })); this.po.frustumCulled = false; this.po.renderOrder = 9; endo.scene.add(this.po); this.P = Array.from({ length: N }, () => ({ a: 0 })); this.k = 0; this.endo = endo; },
   reset() { this.inn = this.back = this.kept = this.over = 0; this.clear(); },
   /* only the fluid that can be seen */
