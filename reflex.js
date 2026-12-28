@@ -3,7 +3,7 @@
 const Reflex = {
   sed: 1, tops: 0, L: 1, pend: 0, over: 0, irr: 0, dis: 0, n: 0, nN: 0, nP: 0, wN: 0, wP: 0, last: '', gap: 0, need: false, sn: 0, lab: 'COUGH', jerk: 0, wk: 0, calls: 0,
   reset() { Object.assign(this, { tops: 0, L: this.sed, pend: 0, over: 0, irr: 0, dis: 0, n: 0, nN: 0, nP: 0, wN: 0, wP: 0, last: '', gap: 0, need: false, sn: 0, lab: 'COUGH', wk: 0, calls: 0 }); },
-  zone(z, id) { return id[0] === 'N' ? 'N' : id === 'U' && z > 264 || id === 'E' ? 'P' : ''; },
+  zone(z, id) { return id[0] === 'N' ? 'N' : id === 'U' && z > 260 || id === 'E' ? 'P' : ''; },
   /* how much gets through: 1.35 with light sedation, about 0.1 with deep */
   k(zn) { return Math.max(.08, 1.35 - .62 * this.L) * (1 - .95 * (zn === 'N' ? this.nN : this.nP)); },
   hit(force, z, id) { const q = this.zone(z, id); if (q) this.irr += (.12 + force * .8) * this.k(q); },

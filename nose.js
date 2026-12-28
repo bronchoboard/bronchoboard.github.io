@@ -5,7 +5,7 @@ const Nose = {
   reset() { this.r = this.load = this.slip = this.push = this.tw = this.was = this.deep = 0; this.C = null; this.seen = {}; },
   ss: (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
   /* 0 free to 1 tight: how close the walls are, and how far the tip points away from the passage */
-  tight(s) { const p = s.pos, yh = p.y - Airway.head[1]; if (p.z < 338 || yh < 8 || yh > 84) return 0; const d = Airway.d(p.x, p.y, p.z), n = Airway.nearest(p), P = n.b.p, q = P[Math.min(P.length - 1, n.j + 5)], w = new THREE.Vector3(q[0], q[1], q[2]).sub(p).normalize(), e = s.fwd(s.C, new THREE.Vector3()).angleTo(w); this.yh = yh; return Math.min(1, this.ss(2.7, 1.0, d) * .75 + this.ss(.25, .9, e) * .45) * this.ss(8, 13, yh) * (1 - this.ss(76, 84, yh)); },
+  tight(s) { const p = s.pos, yh = p.y - Airway.head[1]; if (p.z < 327 || yh < 8 || yh > 84) return 0; const d = Airway.d(p.x, p.y, p.z), n = Airway.nearest(p), P = n.b.p, q = P[Math.min(P.length - 1, n.j + 5)], w = new THREE.Vector3(q[0], q[1], q[2]).sub(p).normalize(), e = s.fwd(s.C, new THREE.Vector3()).angleTo(w); this.yh = yh; return Math.min(1, this.ss(2.7, 1.0, d) * .75 + this.ss(.25, .9, e) * .45) * this.ss(8, 13, yh) * (1 - this.ss(76, 84, yh)); },
   buzz(ms) { try { if (!SIM.reduced && navigator.vibrate) navigator.vibrate(ms); } catch { } },
   say1(k, t, s) { if (this.seen[k]) return; this.seen[k] = 1; SIM.say(t, s); },
   /* how much of the push goes through in this step */

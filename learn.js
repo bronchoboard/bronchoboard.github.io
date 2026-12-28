@@ -83,7 +83,7 @@ const STEPS = [
    ['Do not touch the cords. After careful nasal fibreoptic intubation 8.5% of 130 patients still had changes on the cords. None of them lasted. Here more than three hits leave a bruise and swelling; that number is set for teaching.', ['heid'], ['use']],
    ['Pass between the cords in inspiration, when they are open, without touching them. In 12 healthy adults the glottis was about 10 mm wide on inspiration and 5.7 mm on expiration.', ['use'], ['glot']]] },
   { id: 'oes', t: 'Oesophagus: the wrong way', go: 'oes', l: [
-   ['Where it is: behind the larynx. Its closed mouth lies between the back of the cricoid and arytenoids in front and the cricopharyngeus muscle behind.', ['ues']],
+   ['Where it is: behind the larynx. Its closed mouth is the wide crease that joins the two piriform sinuses, between the back of the cricoid and arytenoids in front and the cricopharyngeus muscle behind.', ['ues']],
    ['How you get there: the tip follows the back wall of the throat, or you push while the cords are closed. Stay in front of the arytenoids and pass when the cords are open.', ['use']],
    ['The mouth is a muscle that is closed at rest and gives way when it is stretched. Resistance behind the larynx is a warning: withdraw.', ['ues'], ['use']],
    ['Know the trachea by its rings in front, its flat muscle behind and the carina. If you cannot see them, do not go on.', ['puma']],
