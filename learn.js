@@ -4,6 +4,7 @@ const SRC = {
   ind: ['ICS/NCCP/IAB 2019', '10.4103/lungindia.lungindia_108_19'], accp: ['CHEST sedation 2011', '10.1378/chest.10-3361'], chest22: ['CHEST antithrombotic 2022', '10.1016/j.chest.2022.07.025'], bal: ['ATS lavage guideline 2012', '10.1164/rccm.201202-0320ST'], cao: ['CHEST airway obstruction 2025', '10.1016/j.chest.2024.06.3804'],
   ers26: ['ERS/ESGE/ESTS 2026', '10.1183/13993003.00097-2026'], cryo: ['ERS cryobiopsy 2022', '10.1183/13993003.00425-2022'], bleed: ['Karcıoğlu 2023', '10.5578/tt.20239608'], nosep: ['Ahmed-Nusrath 2008', '10.1093/bja/aem350'], glot: ['Brancatisano 1983', '10.1152/jappl.1983.54.5.1269'], route: ['de Boer 2017', '10.1097/LBR.0000000000000356'], clock: ['Clock-face map 2022', '10.1186/s12931-022-02160-0'], jomi: ['JOMI procedure video', 'https://jomi.com/article/448/flexible-bronchoscopy-and-bronchoalveolar-lavage-(bal)/transcript'],
   ishlt: ['ISHLT lavage consensus 2020', '10.1016/j.healun.2020.07.006'], spr: ['Lavage chapter, Springer', '10.1007/978-1-4614-4292-9_16'], samps: ['Sampsonas 2011', '10.1002/cncr.25905'], wang21: ['Wang 2021', '10.1186/s12890-021-01744-8'], link76: ['Link 1976', '10.1213/00000539-197603000-00036'], kuz: ['Kuzenski 1978', 'https://pubmed.ncbi.nlm.nih.gov/248202/'], jung: ['Jung, CHEST 1976', '10.1378/chest.69.2.179'],
+  heid: ['Heidegger 2007', '10.1097/01.anes.0000281925.61143.b5'], vaso: ['Albannai 2026', '10.3390/jcm15229087'],
   use: ['Usual practice, no guideline cited', ''],
   chi: ['Chi 2016', '10.17245/jdapm.2016.16.2.103'], arun: ['Arun 2024', '10.1093/dmfr/twae038'], epos: ['EPOS 2020', '10.4193/Rhin20.600'], epi: ['AAO-HNS nosebleed guideline 2020', '10.1177/0194599819890327'], npc: ['Chen, Lancet 2019', '10.1016/S0140-6736(19)30956-0'], npc2: ['Gaylard 2026', '10.1136/bcr-2026-275300'], leech: ['Pandey 2025', '10.1177/01455613251345419'], leech2: ['Debbagh 2026', '10.7759/cureus.114750'], vall: ['Kumar 2019', '10.1007/s12630-019-01483-9'],
   epig: ['Bridwell 2022', '10.1016/j.ajem.2022.04.018'], vfi: ['Rosenthal 2007', '10.1097/MLG.0b013e3180de4d49'], ilo: ['ERS/ELS statement 2017', '10.1183/13993003.02221-2016'], bvf: ['Pickhard 2013', '10.1055/s-0032-1331162'], leuk: ['Campo 2022', '10.1177/0145561320973770'], candi: ['Mesolella 2021', '10.1177/0145561320907166'], shah: ['Shah atlas 2012, chapter 3', ''], cand: ['Gumussoy 2019', '10.1177/0003489419848792'], lca: ['Hrelec 2021', '10.1007/s11864-021-00881-w'], ltb: ['El Ayoubi 2014', '10.1016/j.anorl.2013.10.005'], rrp: ['Fortes 2017', '10.1016/j.rmed.2017.03.030'], lpr: ['San Diego Consensus', '10.14309/ajg.0000000000003482'], alm: ['Mills 2024', '10.1002/ohn.639'],
@@ -72,11 +73,13 @@ const STEPS = [
    ['In a trial of 66 patients without sedation, the cords were reached in 24 s through the mouth and 52 s through the nose, and about half of nasal attempts had to change route.', ['route']],
    ['Look at both sides and choose the wider passage.', ['chi'], ['use']],
    ['Follow the floor of the nose, below the inferior turbinate. The upper pathway caused more epistaxis in a tracheal tube trial.', ['nosep']],
-   ['Never push against resistance. Change side or go through the mouth.', ['use']]] },
+   ['Where it is tight, push gently and turn the scope a little. Never push against firm resistance: change side or go through the mouth.', ['use']],
+   ['Vasoconstrictor drops have not been shown to help. A review of four trials found no clear gain in time, pain or mucosal injury, with very low certainty.', ['vaso']]] },
   { id: 'lar', t: 'Pharynx and larynx', go: 'larynx', l: [
    ['Keep in the midline, pass behind the epiglottis, and stop above the cords.', ['use']],
    ['Before anaesthetising the cords further, look at their shape and movement in quiet breathing and on "ee".', ['use']],
    ['Drop 1% lidocaine on the cords and wait. Onset is 3 to 5 minutes; the simulator shortens this to 7 seconds.', ['btsq']],
+   ['Do not touch the cords. After careful nasal fibreoptic intubation 8.5% of 130 patients still had changes on the cords. None of them lasted. Here more than three hits leave a bruise and swelling; that number is set for teaching.', ['heid'], ['use']],
    ['Pass between the cords in inspiration, when they are open, without touching them. In 12 healthy adults the glottis was about 10 mm wide on inspiration and 5.7 mm on expiration.', ['use'], ['glot']]] },
   { id: 'insp', t: 'Trachea and systematic inspection', go: 'exam', l: [
    ['Trachea: rings in front, membrane behind. Watch the shape in expiration and cough. The carina should be sharp and move with breathing.', ['use']],
@@ -95,7 +98,8 @@ const STEPS = [
   { id: 'ord', t: 'Order of samples', l: [
    ['Usual order: needle aspiration of nodes, lavage, washings, brushings, biopsy, then washings again.', ['ind', 'UPP']],
    ['Diffuse lung disease with lavage for cell count: do the lavage first, before any blood.', ['ind', 'UPP']]] },
-  { id: 'vol', t: 'How much saline', l: [
+  { id: 'vol', t: 'How much normal saline', l: [
+   ['The wash is normal saline. Bronchial washing and lavage use the same fluid; they differ in the amount, and in whether the scope is wedged.', ['use']],
    ['To clear the lens: about 10 mL, then suction.', ['use']],
    ['Thick mucus: portions of about 20 mL, each one suctioned back.', ['spr']],
    ['Washing for cytology: at least 20 mL on the site. For a tumour you can see, more adds nothing. For one you cannot see, give more.', ['ind', 'UPP']],
@@ -105,7 +109,7 @@ const STEPS = [
    ['Return: at least 10% is needed, and 30% or more is better for a cell count. In 284 patients about 57% came back.', ['ind', '2A'], ['bal'], ['samps']],
    ['Stop when less than 5% of each portion comes back, or when more than 100 mL stays in the lung.', ['bal'], ['ind']],
    ['More saline, less oxygen: the saturation fell in 15% of patients with 200 mL and in 7% with 100 mL. On modified high-flow oxygen, more than 60 mL was a risk factor.', ['ind'], ['wang21']],
-   ['Saline given in the trachea is not a sample. With the patient on the back it runs into the lower lobes and brings on a cough.', ['use']]] },
+   ['A wash that runs away in the trachea is lost. With the patient on the back it runs into the lower lobes and brings on a cough.', ['use']]] },
   { id: 'bal', t: 'Bronchoalveolar lavage', l: [
    ['Diffuse disease: middle lobe or lingula. Patchy disease: the segment chosen on CT.', ['ind', '2A']],
    ['Wedge the scope, then instil 100 to 200 mL of saline in 2 to 5 portions.', ['ind', '2A, UPP']],

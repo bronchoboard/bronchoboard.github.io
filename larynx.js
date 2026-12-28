@@ -2,10 +2,14 @@
    s = height above z 230, u = left of the midline, v = behind the axis. The modelled glottis is the open position, widest (10 mm) at the vocal processes; open = fraction of it. */
 const Larynx = {
   X: 71.7, open: 1, ol: 1, or: 1, fc: 0, ph: .5, per: 3.2, gag: 0, numb: 0, wait: 0, dose: 0, cough: 0, spasm: 0, last: -99, clock: 0, palsy: false, insp: true, contacts: 0, still: false, puff: 0, PER: .82, burst: 0, inh: 0, low: 0, lowW: 0, urge: 0, fits: 0,
-  reset() { Object.assign(this, { numb: 0, wait: 0, dose: 0, cough: 0, spasm: 0, fc: 0, contacts: 0, last: -99, burst: 0, inh: 0, low: 0, lowW: 0, urge: 0, fits: 0 }); },
+  /* hits on the cords: n of them, and for each side how bruised it is and where. Up to three only redden; from the fourth the cord bleeds under its surface and swells */
+  nc: 0, bl: 0, bR: 0, tl: 0, tr: 0, vl: 0, vr: 0, BR: [0, .13, .23, .32, .62, .78, .90, 1],
+  reset() { Object.assign(this, { numb: 0, wait: 0, dose: 0, cough: 0, spasm: 0, fc: 0, contacts: 0, last: -99, burst: 0, inh: 0, low: 0, lowW: 0, urge: 0, fits: 0, nc: 0, bl: 0, bR: 0, tl: 0, tr: 0, vl: 0, vr: 0 }); },
+  bump(p) { const s = p.z - 230; if (s < 13.5 || s > 27) return false; this.nc++; const L = p.x > this.X, v = Math.max(-7, Math.min(4, p.y - (126 - .25 * s))), k = L ? 'tl' : 'tr', V = L ? 'vl' : 'vr'; this[V] = this[k] > .1 ? this[V] * .6 + v * .4 : v; this[k] = Math.max(this[k], this.BR[Math.min(7, this.nc)]); return this.nc > 3; },
+  get bruised() { return this.nc > 3; },
   ss(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
   update(dt, tipZ) {
-    this.clock += dt; if (this.still) dt = 0; this.ph += dt / this.per; if (this.ph >= 1) { this.ph -= 1; this.per = 2.7 + Math.random() * .8 + (this.cough > 0 ? -.4 : 0); }
+    this.clock += dt; { const k = Math.min(1, dt * .9); this.bl += (this.tl - this.bl) * k; this.bR += (this.tr - this.bR) * k; } if (this.still) dt = 0; this.ph += dt / this.per; if (this.ph >= 1) { this.ph -= 1; this.per = 2.7 + Math.random() * .8 + (this.cough > 0 ? -.4 : 0); }
     const p = this.ph, ss = this.ss; this.insp = p < .42; let o = p < .45 ? .57 + .45 * ss(0, .085, p) : .57 + .45 * (1 - ss(.45, .56, p)) + .05 * ss(.72, .95, p); o += .012 * Math.sin(this.clock * 9.3) + .010 * Math.sin(this.clock * 15.1);
     /* an awake larynx that is not numb gives quick guarding movements when the scope is close */
     if (this.gag > 0) { this.gag -= dt; if (this.gag > 0) o = Math.min(o, .28); } else if (this.numb < .6 && !this.still && tipZ < 264 && tipZ > 249 && Math.random() < dt * 1.1) this.gag = .3; let fc = 0; this.puff = 0;
@@ -15,7 +19,7 @@ const Larynx = {
     if (this.cough > 0) { this.cough -= dt; const c = this.cough <= 0 ? .99 : (1 - this.cough % this.PER / this.PER) % 1; o = c < .28 ? 1 : c < .48 ? .03 : .9; fc = c > .28 && c < .5 ? .7 : 0; this.inh = c < .28 ? Math.sin(c / .28 * 3.1416) : 0; const b = c < .46 ? 0 : c < .52 ? (c - .46) / .06 : c < .70 ? 1 - .12 * Math.sin((c - .52) / .18 * 9.4) ** 2 : Math.max(0, 1 - (c - .70) / .28); this.hit = b > .5 && this.burst <= .5; this.burst = b; this.puff = b > .5 ? 1 : 0; } else { this.burst = Math.max(0, this.burst - dt * 5); this.inh = 0; this.hit = false; }
     if (this.spasm > 0) { this.spasm -= dt; o = .03 + .03 * Math.sin(this.clock * 31); fc = .85; if (this.spasm <= 0) { this.ph = 0; this.per = 3; } }
     const k = Math.min(1, dt * (this.cough > 0 || this.spasm > 0 ? 38 : 26)) || (this.still ? 1 : 0); this.open += (o - this.open) * k; this.fc += (fc - this.fc) * k;
-    this.ol = this.palsy ? .5 : this.open; this.or = this.palsy ? Math.min(1.1, this.open * 1.05) : this.open; if (tipZ < 246.5) { this.ol = Math.max(this.ol, .55); this.or = Math.max(this.or, .55); }
+    this.ol = this.palsy ? .5 : this.open; this.or = this.palsy ? Math.min(1.1, this.open * 1.05) : this.open; { const a = this.ss(.34, 1, this.bl) * .14, b = this.ss(.34, 1, this.bR) * .14; this.ol = Math.max(this.ol - a, Math.min(this.ol, .1)); this.or = Math.max(this.or - b, Math.min(this.or, .1)); } if (tipZ < 246.5) { this.ol = Math.max(this.ol, .55); this.or = Math.max(this.or, .55); }
   },
   /* the airway below the cords coughs too, most at the carinae. urge builds with movement and contact; lidocaine through the scope lowers it */
   fit(n) { this.cough = Math.max(this.cough, (n + 1) * this.PER - .01); this.urge = 0; this.fits++; },
