@@ -25,7 +25,7 @@ const Sound = (() => {
     to(amb.gain, (s.chat === 0 || !talk ? 0 : s.quiet ? .09 : .27) * (t < vEnd ? .6 : 1), s.chat === 0 ? .25 : .6); if (ventN) to(ventN.gain, s.quiet ? .04 : .12, .5); if (t >= vEnd && wait.length) { const [k] = wait.pop(); say(k.slice(2)); }
     if (t - lastBeat > 2.2) { ph += dt * v[1] / 60; if (ph >= 1) { ph -= 1; const l = lastBeat; beat(v[0]); lastBeat = l; } }
     alT -= dt; if (alT <= 0 && v[0] < 90 && !s.quiet) { const hi = v[0] < 85 || v[2] < 85; alarm(hi); alT = hi ? 5.5 : 9; }
-    if (dryN) { const k = s.suck ? 1 : 0, w = k * Math.min(1, s.wet || 0); to(dryN.gain, k * (.44 - .24 * w), k ? .03 : .05); to(wetN.gain, w * .85, w ? .05 : .07); if (was.k && !k) play('suckoff', .34); was.k = k; }
+    if (dryN) { const k = s.suck ? 1 : 0, w = k * Math.min(1, s.wet || 0); to(dryN.gain, k * (.44 - .24 * w) * (1 - .75 * (s.seal || 0)), k ? .03 : .05); to(wetN.gain, w * .85, w ? .05 : .07); if (was.k && !k) play('suckoff', .34); was.k = k; }
     if (s.br) { const L = Larynx, q = L.insp ? L.ph / .42 : (L.ph - .42) / .58, e = L.cough > 0 || L.spasm > 0 ? 0 : Math.sin(Math.min(1, Math.max(0, q * (L.insp ? 1 : 1.35))) * Math.PI) ** 1.3, hard = Math.min(1, Math.max(0, (96 - v[0]) / 16)); to(airF.frequency, L.insp ? 820 : 480, .08); to(airN.gain, e * (.030 + .075 * hard) + (L.inh || 0) * .11, .05); to(strN.gain, L.spasm > 0 && Math.sin(t * 2.6) > -.1 ? .30 : 0, .08); } else { to(airN.gain, 0, .1); to(strN.gain, 0, .1); } }
   function cough() { let i; do i = Math.random() * 6 | 0; while (i === was.i); was.i = i; play('cough' + i, 1.05 + .25 * Math.random(), .94 + .1 * Math.random()); }
   /* anything that stops the frames also stops the sound: another page, a locked phone, the first page */

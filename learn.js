@@ -3,6 +3,7 @@ const SRC = {
   bts: ['BTS 2013', '10.1136/thoraxjnl-2013-203618'], btsq: ['BTS quality standards 2014', 'https://www.brit-thoracic.org.uk/document-library/quality-standards/flexible-bronchoscopy/bts-quality-standards-for-flexible-bronchoscopy/'],
   ind: ['ICS/NCCP/IAB 2019', '10.4103/lungindia.lungindia_108_19'], accp: ['CHEST sedation 2011', '10.1378/chest.10-3361'], chest22: ['CHEST antithrombotic 2022', '10.1016/j.chest.2022.07.025'], bal: ['ATS lavage guideline 2012', '10.1164/rccm.201202-0320ST'], cao: ['CHEST airway obstruction 2025', '10.1016/j.chest.2024.06.3804'],
   ers26: ['ERS/ESGE/ESTS 2026', '10.1183/13993003.00097-2026'], cryo: ['ERS cryobiopsy 2022', '10.1183/13993003.00425-2022'], bleed: ['Karcıoğlu 2023', '10.5578/tt.20239608'], nosep: ['Ahmed-Nusrath 2008', '10.1093/bja/aem350'], glot: ['Brancatisano 1983', '10.1152/jappl.1983.54.5.1269'], route: ['de Boer 2017', '10.1097/LBR.0000000000000356'], clock: ['Clock-face map 2022', '10.1186/s12931-022-02160-0'], jomi: ['JOMI procedure video', 'https://jomi.com/article/448/flexible-bronchoscopy-and-bronchoalveolar-lavage-(bal)/transcript'],
+  ishlt: ['ISHLT lavage consensus 2020', '10.1016/j.healun.2020.07.006'], spr: ['Lavage chapter, Springer', '10.1007/978-1-4614-4292-9_16'], samps: ['Sampsonas 2011', '10.1002/cncr.25905'], wang21: ['Wang 2021', '10.1186/s12890-021-01744-8'], link76: ['Link 1976', '10.1213/00000539-197603000-00036'], kuz: ['Kuzenski 1978', 'https://pubmed.ncbi.nlm.nih.gov/248202/'], jung: ['Jung, CHEST 1976', '10.1378/chest.69.2.179'],
   use: ['Usual practice, no guideline cited', ''],
   chi: ['Chi 2016', '10.17245/jdapm.2016.16.2.103'], arun: ['Arun 2024', '10.1093/dmfr/twae038'], epos: ['EPOS 2020', '10.4193/Rhin20.600'], epi: ['AAO-HNS nosebleed guideline 2020', '10.1177/0194599819890327'], npc: ['Chen, Lancet 2019', '10.1016/S0140-6736(19)30956-0'], npc2: ['Gaylard 2026', '10.1136/bcr-2026-275300'], leech: ['Pandey 2025', '10.1177/01455613251345419'], leech2: ['Debbagh 2026', '10.7759/cureus.114750'], vall: ['Kumar 2019', '10.1007/s12630-019-01483-9'],
   epig: ['Bridwell 2022', '10.1016/j.ajem.2022.04.018'], vfi: ['Rosenthal 2007', '10.1097/MLG.0b013e3180de4d49'], ilo: ['ERS/ELS statement 2017', '10.1183/13993003.02221-2016'], bvf: ['Pickhard 2013', '10.1055/s-0032-1331162'], leuk: ['Campo 2022', '10.1177/0145561320973770'], candi: ['Mesolella 2021', '10.1177/0145561320907166'], shah: ['Shah atlas 2012, chapter 3', ''], cand: ['Gumussoy 2019', '10.1177/0003489419848792'], lca: ['Hrelec 2021', '10.1007/s11864-021-00881-w'], ltb: ['El Ayoubi 2014', '10.1016/j.anorl.2013.10.005'], rrp: ['Fortes 2017', '10.1016/j.rmed.2017.03.030'], lpr: ['San Diego Consensus', '10.14309/ajg.0000000000003482'], alm: ['Mills 2024', '10.1002/ohn.639'],
@@ -83,11 +84,28 @@ const STEPS = [
    ['Right: upper lobe (RB1, RB2, RB3), bronchus intermedius, middle lobe (RB4, RB5), RB6 opposite it, then RB7, RB8, RB9, RB10.', ['clock'], ['jomi']],
    ['Left: upper division (LB1+2, LB3), lingula (LB4, LB5), LB6, then LB7+8, LB9, LB10.', ['clock'], ['jomi']],
    ['In each opening check four things: lumen, mucosa, secretions, movement. Name the segment when you record a finding.', ['use']],
-   ['Keep suction short, because it bruises the mucosa and looks like disease.', ['use']]] }]],
+   ['Keep suction short, because it bruises the mucosa and looks like disease.', ['use'], ['bi']]] },
+  { id: 'suc', t: 'Suction without injury', l: [
+   ['Keep the tip in the middle of the airway, and suction in short bursts while you watch the wall.', ['use']],
+   ['Too close, the wall is drawn into the channel. It leaves a round red mark that oozes and stops by itself.', ['use'], ['link76']],
+   ['Seen through a bronchoscope in dogs, suction catheters often caught the wall in lobar and segmental bronchi, and seldom in the trachea.', ['link76']],
+   ['More vacuum, more harm: 200 mmHg injured the airway more than 100 mmHg and removed about the same amount of mucus. This was seen in two dogs.', ['kuz']],
+   ['In patients the harm came from repeated, forceful and strong suction, not from the type of catheter.', ['jung']]] }]],
  ['Sampling', [
   { id: 'ord', t: 'Order of samples', l: [
    ['Usual order: needle aspiration of nodes, lavage, washings, brushings, biopsy, then washings again.', ['ind', 'UPP']],
    ['Diffuse lung disease with lavage for cell count: do the lavage first, before any blood.', ['ind', 'UPP']]] },
+  { id: 'vol', t: 'How much saline', l: [
+   ['To clear the lens: about 10 mL, then suction.', ['use']],
+   ['Thick mucus: portions of about 20 mL, each one suctioned back.', ['spr']],
+   ['Washing for cytology: at least 20 mL on the site. For a tumour you can see, more adds nothing. For one you cannot see, give more.', ['ind', 'UPP']],
+   ['Lavage: 100 to 200 mL in all. The limits differ: ATS 100 to 300 mL, BTS 60 to 180 mL.', ['ind', '2A'], ['bal'], ['ishlt']],
+   ['Portions of 20 mL suit most patients. In COPD, two portions of 50 mL lowered the saturation more than five of 20 mL.', ['ind', 'UPP']],
+   ['Suction straight after each portion, gently, below 100 mmHg, without closing the airway.', ['ishlt'], ['ind', '3A'], ['bal']],
+   ['Return: at least 10% is needed, and 30% or more is better for a cell count. In 284 patients about 57% came back.', ['ind', '2A'], ['bal'], ['samps']],
+   ['Stop when less than 5% of each portion comes back, or when more than 100 mL stays in the lung.', ['bal'], ['ind']],
+   ['More saline, less oxygen: the saturation fell in 15% of patients with 200 mL and in 7% with 100 mL. On modified high-flow oxygen, more than 60 mL was a risk factor.', ['ind'], ['wang21']],
+   ['Saline given in the trachea is not a sample. With the patient on the back it runs into the lower lobes and brings on a cough.', ['use']]] },
   { id: 'bal', t: 'Bronchoalveolar lavage', l: [
    ['Diffuse disease: middle lobe or lingula. Patchy disease: the segment chosen on CT.', ['ind', '2A']],
    ['Wedge the scope, then instil 100 to 200 mL of saline in 2 to 5 portions.', ['ind', '2A, UPP']],

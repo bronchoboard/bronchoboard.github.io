@@ -128,11 +128,11 @@ class Endoscope {
           /* fine longitudinal folds: noise that depends on the direction from the axis and hardly changes along it */
           float rl=length(U.yzw),str=0.;if(rl>.3&&P.z<243.){vec3 rd=U.yzw/rl;str=(vn(rd*7.+P*.03)*.5+vn(rd*15.+P*.04+11.)*.5)*(.35+.65*smoothstep(-.3,.3,mott))*smoothstep(.35,.9,rl)*mix(.45,1.,max(mem,1.-smoothstep(150.,120.,P.z)*0.-smoothstep(120.,150.,P.z)))*(1.-smoothstep(30.,60.,D));}
           float ridge=smoothstep(.45,.95,spur);float cd=0.;if(mem>.03&&P.z<236.){float ux=U.x+1.1*vn(vec3(U.x*.18,P.yz*.045))+.35*vn(P*.35);cd=(sin(ux*2.05)*.62+sin(ux*3.7+1.7)*.38)*mem*(.45+.55*smoothstep(-.45,.35,vn(vec3(U.x*.28+7.,P.yz*.035))))*(1.-smoothstep(48.,85.,D));}
-          float ery=0.,abr=0.,bld=0.,clot=0.,pit=0.,lip=0.;
+          float ery=0.,abr=0.,bld=0.,clot=0.,pit=0.,lip=0.,sm=0.,sr=0.;
           for(int i=0;i<12;i++){ if(i>=nW)break; vec3 d=P-W[i].xyz;float rr=W[i].w;if(dot(d,d)>900.)continue;
             float wob=vn(P*.9+float(i)*7.)*.35+vn(P*2.2+float(i)*3.)*.18,l=length(d)/rr;
             ery+=B[i].x*(1.-smoothstep(.6,2.6,l+wob*.8));
-            if(B[i].y>1.1){/* a bite: a small punched hole with a torn, pale edge */float q=l+wob*.62;pit=max(pit,1.-smoothstep(.50,.66,q));lip=max(lip,smoothstep(.50,.64,q)*(1.-smoothstep(.70,.98,q)));}else abr=max(abr,B[i].y*(1.-smoothstep(.55,1.05,l+wob)));
+            if(B[i].y>1.5){/* a suction mark: a round, slightly raised patch of small bleeds with a darker rim */float q=l+wob*.30,k=min(1.,(B[i].y-1.5)*2.);sm=max(sm,k*(1.-smoothstep(.80,1.02,q))*(.42+.58*smoothstep(-.12,.30,vn(P*3.4+float(i)*4.))));sr=max(sr,k*smoothstep(.55,.84,q)*(1.-smoothstep(.90,1.14,q)));}else if(B[i].y>1.1){/* a bite: a small punched hole with a torn, pale edge */float q=l+wob*.62;pit=max(pit,1.-smoothstep(.50,.66,q));lip=max(lip,smoothstep(.50,.64,q)*(1.-smoothstep(.70,.98,q)));}else abr=max(abr,B[i].y*(1.-smoothstep(.55,1.05,l+wob)));
             float run=d.y,side=length(d.xz-vec2(vn(vec3(run*.22,float(i),2.))*1.6,vn(vec3(run*.2,float(i),9.))*1.6));
             float len=B[i].z*15.,wd=rr*(.35+.55*B[i].z)*(1.+.5*vn(vec3(run*.6,float(i)*3.,1.)));
             float st=(1.-smoothstep(wd*.35,wd*1.15,side+wob*.4))*step(0.,run)*(1.-smoothstep(len*.8,len+.1,run+wob));
@@ -148,8 +148,8 @@ class Endoscope {
           float cordw=smoothstep(.08,.85,Z.y)*step(.004,Z.z),epi=Z.y*(1.-step(.004,Z.z));
           float wi=max(smoothstep(.15,.7,ery),Q.x),ws=Q.y,wf=Q.z;
           float L=mix(mix(mix(a1.r,a1.g,cordw),a1.b,wi*(1.-ws)*(1.-wf)*.85),b1.g,wf);L=mix(L,b1.r,ws);
-          float lxz=smoothstep(253.,258.,P.z)*(1.-smoothstep(292.,312.,P.z))*(1.-cordw);L=mix(L,.5+(L-.5)*.40,lxz);L=mix(L,.5+(L-.5)*mix(.17,.30,smoothstep(3.,14.,D))*(1.-.5*spur),(1.-cordw)*(1.-lxz)*(1.-wi)*(1.-max(ws,wf)));L=mix(L,.5+(L-.5)*.55,cordw);float hgt=(L-.5)*(.10+.10*wi+.45*ws+.22*wf-.085*cordw)*near+fold*.18+str*.055+cd*.13+vn(P*.8)*.035+S.z*near*(vn(P*1.7+3.)*.16+vn(P*3.9)*.07);if(P.z<243.)hgt*=mix(.25,1.,gz);
-          hgt=mix(hgt,vn(P*.7)*.03,bld)-abr*.12*vn(P*3.3)*(1.-bld)+(lip*.16-pit*(.20+.10*vn(P*4.3)))*(1.-.6*bld);
+          float lxz=smoothstep(253.,258.,P.z)*(1.-smoothstep(292.,312.,P.z))*(1.-cordw);L=mix(L,.5+(L-.5)*.40,lxz);L=mix(L,.5+(L-.5)*mix(.17,.30,smoothstep(3.,14.,D))*(1.-.5*spur),(1.-cordw)*(1.-lxz)*(1.-wi)*(1.-max(ws,wf)));L=mix(L,.5+(L-.5)*.55,cordw);float hgt=(L-.5)*(.10+.10*wi+.45*ws+.22*wf-.085*cordw)*near+fold*.18+str*.055+cd*.13+vn(P*.8)*.035+S.z*near*(vn(P*1.7+3.)*.16+vn(P*3.9)*.07);if(P.z<243.)hgt*=mix(.25,1.,gz)*mix(.16,1.,smoothstep(1.6,6.,D));
+          hgt=mix(hgt,vn(P*.7)*.03,bld)-abr*.12*vn(P*3.3)*(1.-bld)+((lip*.16+(sm*.09+sr*.07)*smoothstep(1.6,6.,D))-pit*(.20+.10*vn(P*4.3)))*(1.-.6*bld);
           /* bubbles sit in the pool */
           vec3 bp=fp*.95+3.,bi=floor(bp),bf=fract(bp)-.5;float bh=h31(bi),br=.10+.30*h31(bi+7.);vec3 bc=(vec3(h31(bi+1.),h31(bi+2.),h31(bi+3.))-.5)*(1.-2.*br)*.9;float bd=length(bf-bc)/br;
           vec3 bp2=fp*2.3+9.,bi2=floor(bp2),bf2=fract(bp2)-.5;float br2=.14+.26*h31(bi2+7.);vec3 bc2=(vec3(h31(bi2+1.),h31(bi2+2.),h31(bi2+3.))-.5)*(1.-2.*br2)*.9;float bd2=length(bf2-bc2)/br2;
@@ -175,6 +175,7 @@ class Endoscope {
           vec3 sk=mix(vec3(.66,.37,.25),vec3(.76,.47,.335),smoothstep(-.6,.6,mott))*(1.+.10*vn(P*3.1)*near);col=mix(col,sk,Z.x);
           float pet=smoothstep(.55,.25,a1.b)*ery;col=mix(col,ramp(vec3(.30,.022,.020),vec3(.56,.085,.06),vec3(.74,.24,.15),L),ery*.78);col=mix(col,vec3(.33,.02,.025),pet*.35);
           col=mix(col,vec3(.46,.05,.045)*(1.+.35*vn(P*4.)),abr*.85);col=mix(col,vec3(.33,.022,.022)*(1.+.45*vn(P*3.7+9.)),pit*.93);col=mix(col,mix(vec3(.80,.50,.44),vec3(.60,.12,.10),smoothstep(-.2,.4,vn(P*2.9+3.))),lip*.62);
+          col=mix(col,vec3(.36,.018,.035)*(1.+.4*vn(P*5.1+3.)),sm*.80);col=mix(col,vec3(.42,.035,.05),sr*.55*(1.-sm*.5));
           float am=1.-T.a;if(am>.004){float e=smoothstep(.12,.72,am+(.24*(L-.5)+.16*vn(P*1.1+61.)+.10*vn(P*3.1))*step(am,.93));e=mix(am*smoothstep(0.,.35,am+.1*vn(P*2.3)),e,smoothstep(.04,.22,dot(T.rgb,vec3(.4))));float dl=mix(.62+.76*L,.45+1.1*L,max(ws,max(wf,Q.x)));vec3 tc=T.rgb*dl;tc=mix(tc,tc*vec3(1.05,.62,.55),wf*smoothstep(.42,.12,L));tc*=1.+.10*vn(P*.9+7.);col=mix(col,tc,e*.96);}
           if(S.y>.01){float tv=smoothstep(.40,.10,b1.g);float t2=web(P*.55+1.1*vec3(vn(P*.4+4.),vn(P*.4+14.),vn(P*.4+24.)),.07)*smoothstep(-.4,.3,vn(P*.33+77.));col=mix(col,vec3(.42,.035,.045),max(tv*.75,t2)*S.y*.72);}
           /* secretion colour: clear pools darken and gloss, mucoid and purulent ones cover */
