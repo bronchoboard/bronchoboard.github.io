@@ -4,6 +4,7 @@ const SRC = {
   ind: ['ICS/NCCP/IAB 2019', '10.4103/lungindia.lungindia_108_19'], accp: ['CHEST sedation 2011', '10.1378/chest.10-3361'], chest22: ['CHEST antithrombotic 2022', '10.1016/j.chest.2022.07.025'], bal: ['ATS lavage guideline 2012', '10.1164/rccm.201202-0320ST'], cao: ['CHEST airway obstruction 2025', '10.1016/j.chest.2024.06.3804'],
   ers26: ['ERS/ESGE/ESTS 2026', '10.1183/13993003.00097-2026'], cryo: ['ERS cryobiopsy 2022', '10.1183/13993003.00425-2022'], bleed: ['Karcıoğlu 2023', '10.5578/tt.20239608'], nosep: ['Ahmed-Nusrath 2008', '10.1093/bja/aem350'], glot: ['Brancatisano 1983', '10.1152/jappl.1983.54.5.1269'], route: ['de Boer 2017', '10.1097/LBR.0000000000000356'], clock: ['Clock-face map 2022', '10.1186/s12931-022-02160-0'], jomi: ['JOMI procedure video', 'https://jomi.com/article/448/flexible-bronchoscopy-and-bronchoalveolar-lavage-(bal)/transcript'],
   ishlt: ['ISHLT lavage consensus 2020', '10.1016/j.healun.2020.07.006'], spr: ['Lavage chapter, Springer', '10.1007/978-1-4614-4292-9_16'], samps: ['Sampsonas 2011', '10.1002/cncr.25905'], wang21: ['Wang 2021', '10.1186/s12890-021-01744-8'], link76: ['Link 1976', '10.1213/00000539-197603000-00036'], kuz: ['Kuzenski 1978', 'https://pubmed.ncbi.nlm.nih.gov/248202/'], jung: ['Jung, CHEST 1976', '10.1378/chest.69.2.179'],
+  ues: ['Sivarao 2000', '10.1016/s0002-9343(99)00337-x'], puma: ['PUMA guideline 2022', '10.1111/anae.15817'], tefc: ['Br J Anaesth 2019, case', '10.1016/j.bja.2019.01.005'], awk: ['Anaesth Reports 2021, case', '10.1002/anr3.12094'],
   heid: ['Heidegger 2007', '10.1097/01.anes.0000281925.61143.b5'], vaso: ['Albannai 2026', '10.3390/jcm15229087'],
   use: ['Usual practice, no guideline cited', ''],
   chi: ['Chi 2016', '10.17245/jdapm.2016.16.2.103'], arun: ['Arun 2024', '10.1093/dmfr/twae038'], epos: ['EPOS 2020', '10.4193/Rhin20.600'], epi: ['AAO-HNS nosebleed guideline 2020', '10.1177/0194599819890327'], npc: ['Chen, Lancet 2019', '10.1016/S0140-6736(19)30956-0'], npc2: ['Gaylard 2026', '10.1136/bcr-2026-275300'], leech: ['Pandey 2025', '10.1177/01455613251345419'], leech2: ['Debbagh 2026', '10.7759/cureus.114750'], vall: ['Kumar 2019', '10.1007/s12630-019-01483-9'],
@@ -81,6 +82,14 @@ const STEPS = [
    ['Drop 1% lidocaine on the cords and wait. Onset is 3 to 5 minutes; the simulator shortens this to 7 seconds.', ['btsq']],
    ['Do not touch the cords. After careful nasal fibreoptic intubation 8.5% of 130 patients still had changes on the cords. None of them lasted. Here more than three hits leave a bruise and swelling; that number is set for teaching.', ['heid'], ['use']],
    ['Pass between the cords in inspiration, when they are open, without touching them. In 12 healthy adults the glottis was about 10 mm wide on inspiration and 5.7 mm on expiration.', ['use'], ['glot']]] },
+  { id: 'oes', t: 'Oesophagus: the wrong way', go: 'oes', l: [
+   ['Where it is: behind the larynx. Its closed mouth lies between the back of the cricoid and arytenoids in front and the cricopharyngeus muscle behind.', ['ues']],
+   ['How you get there: the tip follows the back wall of the throat, or you push while the cords are closed. Stay in front of the arytenoids and pass when the cords are open.', ['use']],
+   ['The mouth is a muscle that is closed at rest and gives way when it is stretched. Resistance behind the larynx is a warning: withdraw.', ['ues'], ['use']],
+   ['Know the trachea by its rings in front, its flat muscle behind and the carina. If you cannot see them, do not go on.', ['puma']],
+   ['In one infant, a scope passed through the breathing tube showed muscular folds and no trachea: the tube was in the oesophagus.', ['tefc']],
+   ['One landmark is not enough. In one case a narrowing below the cords was taken for the carina. Look for the carina and both main bronchi.', ['awk']],
+   ['Withdraw to the throat, clean the lens, find the cords again. Never push against the wall: the oesophagus can tear.', ['use']]] },
   { id: 'insp', t: 'Trachea and systematic inspection', go: 'exam', l: [
    ['Trachea: rings in front, membrane behind. Watch the shape in expiration and cough. The carina should be sharp and move with breathing.', ['use']],
    ['Use the same order every time. Inspect the normal side first when you know which side is diseased.', ['use']],
